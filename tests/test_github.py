@@ -141,9 +141,9 @@ class TestDownloadAssetForHash:
         mock_client = MagicMock(spec=httpx.Client)
         mock_response = MagicMock(spec=httpx.Response)
         mock_response.status_code = 200
-        mock_response.content = b"test content"
+        mock_response.iter_bytes.return_value = [b"test ", b"content"]
         mock_response.raise_for_status = MagicMock()
-        mock_client.get.return_value = mock_response
+        mock_client.stream.return_value.__enter__.return_value = mock_response
 
         import hashlib
 
@@ -151,3 +151,6 @@ class TestDownloadAssetForHash:
         result = download_asset_for_hash(mock_client, "https://example.com/file.zip")
 
         assert result == expected
+        mock_client.stream.assert_called_once_with(
+            "GET", "https://example.com/file.zip"
+        )

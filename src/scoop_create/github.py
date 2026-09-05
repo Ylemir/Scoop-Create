@@ -148,8 +148,14 @@ def download_asset_for_hash(
         httpx.HTTPStatusError: If the download fails.
     """
     logger.debug("Downloading asset:[blue] %s [/blue]", url)
-    response = client.get(url)
-    response.raise_for_status()
-    content_size = len(response.content)
+    digest = hashlib.sha256()
+    content_size = 0
+
+    with client.stream("GET", url) as response:
+        response.raise_for_status()
+        for chunk in response.iter_bytes():
+            digest.update(chunk)
+            content_size += len(chunk)
+
     logger.debug("Asset downloaded:[blue] %.2f KB [/blue]", content_size / 1024)
-    return hashlib.sha256(response.content).hexdigest()
+    return digest.hexdigest()
