@@ -47,6 +47,7 @@ class ManifestResult:
     manifest: Manifest
     manifest_data: dict[str, Any]
     app_type: str = APP_TYPE_BOTH
+    assets: list[dict[str, Any]] | None = None
 
 
 def _extract_http_config(config: AppConfig) -> dict[str, Any]:
@@ -239,6 +240,7 @@ def create_manifest(
         manifest=manifest,
         manifest_data=manifest_data,
         app_type=app_type,
+        assets=assets,
     )
 
 

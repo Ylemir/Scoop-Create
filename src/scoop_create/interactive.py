@@ -54,6 +54,16 @@ def _prompt_confirm_field(
         )
 
 
+def _compute_asset_hash(asset_url: str, config: AppConfig) -> str:
+    """Compute SHA256 for an asset URL, printing progress/error messages."""
+    console.print("[cyan]Recomputing SHA256 for new asset...[/cyan]")
+    try:
+        return compute_asset_hash(asset_url, config)
+    except Exception as e:
+        console.print(f"[red]Error:[/red] Error downloading asset: {e}")
+        return None
+
+
 def run_interactive_mode(
     result: ManifestResult,
     config: AppConfig,
@@ -108,9 +118,52 @@ def run_interactive_mode(
     app_type = app.run()
     console.print(f"  [green]Selected: {app_type}[/green]\n")
 
-    asset_url = result.asset_url
-    asset_name = result.asset_name
-    asset_hash = result.asset_hash
+    assets = result.assets or []
+
+    if len(assets) > 1:
+        console.print(f"[cyan]assets:[/cyan] {len(assets)} available")
+        asset_choices = [
+            (f"{a['name']}", f"{a['name']} - {a.get('browser_download_url', '')}")
+            for a in assets
+        ]
+        default_idx = next(
+            (i for i, a in enumerate(assets) if a["browser_download_url"] == result.asset_url),
+            0,
+        )
+
+        radio_list: RadioList[str] = RadioList(
+            asset_choices,
+            default=asset_choices[default_idx][0],
+            selected_style="bg:#005f5f #ffffff bold",
+            checked_style="bg:#005f5f #ffffff bold",
+            default_style="bold",
+        )
+
+        bindings = KeyBindings()
+
+        @bindings.add("space", eager=True)
+        def _select(event: Any) -> None:
+            radio_list.current_value = radio_list.values[radio_list._selected_index][0]
+
+        @bindings.add("enter", eager=True)
+        def _accept(event: Any) -> None:
+            radio_list.current_value = radio_list.values[radio_list._selected_index][0]
+            event.app.exit(result=radio_list.current_value)
+
+        console.print("[dim]Use ↑/↓ to navigate, Space to select, Enter to confirm[/dim]\n")
+        app: Application[str] = Application(
+            layout=Layout(radio_list), key_bindings=bindings, full_screen=False
+        )
+        selected_name = app.run()
+        selected_asset = next((a for a in assets if a["name"] == selected_name), assets[0])
+        asset_url = selected_asset["browser_download_url"]
+        asset_name = selected_asset["name"]
+        asset_hash = selected_asset.get("digest")
+        console.print(f"  [green]Selected: {asset_name}[/green]\n")
+    else:
+        asset_url = result.asset_url
+        asset_name = result.asset_name
+        asset_hash = result.asset_hash
 
     console.print(f"[cyan]asset_url:[/cyan] {asset_url}")
     asset_url_input = console.input(
@@ -119,13 +172,10 @@ def run_interactive_mode(
     if asset_url_input:
         asset_url = asset_url_input
         asset_name = asset_url.rsplit("/", 1)[-1]
-        console.print("[cyan]Recomputing SHA256 for new asset...[/cyan]")
-        try:
-            asset_hash = compute_asset_hash(asset_url, config)
-        except Exception as e:
-            console.print(f"[red]Error:[/red] Error downloading asset: {e}")
-            raise RuntimeError(f"Error downloading asset: {e}") from e
-
+        asset_hash = None
+    
+    if not asset_hash:
+        asset_hash = _compute_asset_hash(asset_url, config)
     console.print(f"[cyan]hash:[/cyan] {asset_hash}")
     hash_confirm = console.input(
         "  [dim]Press Enter to accept, or type new hash:[/dim] "
@@ -171,6 +221,7 @@ def run_interactive_mode(
         manifest=manifest,
         manifest_data=manifest_data,
         app_type=app_type,
+        assets=result.assets,
     )
 
 
