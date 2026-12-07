@@ -148,7 +148,7 @@ class TestBuildManifest:
             homepage="https://example.com",
             license_str="MIT",
             asset_url="https://example.com/app-1.0.0-x64.zip",
-            asset_hash="abc123",
+            asset_hash="sha256:abc123",
             asset_name="app-1.0.0-x64.zip",
             owner="owner",
             repo="repo",

@@ -17,6 +17,7 @@ from scoop_create.manifest import (
     APP_TYPE_GUI,
     ManifestInput,
     build_manifest,
+    normalize_sha256_hash,
     prepare_manifest_data,
 )
 from scoop_create.service import ManifestResult, compute_asset_hash, get_output_path
@@ -173,7 +174,7 @@ def run_interactive_mode(
         asset_url = asset_url_input
         asset_name = asset_url.rsplit("/", 1)[-1]
         asset_hash = None
-    
+
     if not asset_hash:
         asset_hash = _compute_asset_hash(asset_url, config)
     console.print(f"[cyan]hash:[/cyan] {asset_hash}")
@@ -182,6 +183,7 @@ def run_interactive_mode(
     ).strip()
     if hash_confirm:
         asset_hash = hash_confirm
+    asset_hash = normalize_sha256_hash(asset_hash)
     console.print()
 
     manifest = build_manifest(

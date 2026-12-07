@@ -8,6 +8,11 @@ from typing import Any
 from pydantic import BaseModel
 
 
+def normalize_sha256_hash(hash_value: str) -> str:
+    """Remove the optional SHA-256 algorithm prefix from a hash value."""
+    return hash_value.removeprefix("sha256:")
+
+
 class Architecture(BaseModel):
     """Architecture-specific URL and hash configuration."""
 
@@ -123,7 +128,9 @@ def build_manifest(input: ManifestInput) -> Manifest:
         bin=bin_result.bin,
         shortcuts=bin_result.shortcuts,
         architecture={
-            "64bit": Architecture(url=input.asset_url, hash=input.asset_hash)
+            "64bit": Architecture(
+                url=input.asset_url, hash=normalize_sha256_hash(input.asset_hash)
+            )
         },
         checkver={"github": f"https://github.com/{input.owner}/{input.repo}"},
         autoupdate={

@@ -164,6 +164,15 @@ class TestGuessBestAsset:
         assert result is not None
         assert "portable" in result["name"].lower()
 
+    def test_prefers_executable_over_setup_installer(self) -> None:
+        assets = [
+            {"name": "Sky_0.7.0_x64-setup.exe"},
+            {"name": "Sky_0.7.0_x64.exe"},
+        ]
+        result = guess_best_asset(assets)
+        assert result is not None
+        assert result["name"] == "Sky_0.7.0_x64.exe"
+
 
 class TestGetHttpClient:
     """Tests for get_http_client function."""

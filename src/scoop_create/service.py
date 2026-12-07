@@ -18,6 +18,7 @@ from scoop_create.manifest import (
     Manifest,
     ManifestInput,
     build_manifest,
+    normalize_sha256_hash,
     prepare_manifest_data,
 )
 from scoop_create.utils import (
@@ -202,6 +203,7 @@ def create_manifest(
     if not asset_hash:
         logger.debug("Hash computation | downloading asset to compute SHA256")
         asset_hash = _download_and_hash_asset(asset_url, http_config)
+    asset_hash = normalize_sha256_hash(asset_hash)
 
     manifest = build_manifest(
         ManifestInput(

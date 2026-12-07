@@ -75,16 +75,19 @@ def guess_best_asset(assets: list[dict[str, Any]]) -> dict[str, Any] | None:
       - Prefer x64/amd64 > x86 > generic > arm64
       - Prefer .zip/.7z > .exe > .tar.gz > other
       - Prefer portable builds
+      - Prefer non-setup executables over setup installers
       - Exclude source code and non-Windows platform artifacts
     """
     if not assets:
         return None
 
-    def asset_rank_key(asset: dict[str, Any]) -> tuple[int, int, int, int, str]:
+    def asset_rank_key(
+        asset: dict[str, Any],
+    ) -> tuple[int, int, int, int, int, str]:
         name = asset["name"].lower()
 
         if re.search(r"\.src|source|sources|src|darwin|linux|macos|android|ios", name):
-            return (10, 0, 0, 0, name)
+            return (10, 0, 0, 0, 0, name)
 
         win_score = 0 if re.search(r"win|windows", name) else 1
 
@@ -96,6 +99,11 @@ def guess_best_asset(assets: list[dict[str, Any]]) -> dict[str, Any] | None:
         elif re.search(r"arm64", name):
             arch_score = 9
 
+        setup_score = int(
+            name.endswith(".exe")
+            and bool(re.search(r"(?:^|[-_.])setup(?:[-_.]|$)", name))
+        )
+
         type_score = 10
         if name.endswith((".zip", ".7z")):
             type_score = 0
@@ -106,7 +114,7 @@ def guess_best_asset(assets: list[dict[str, Any]]) -> dict[str, Any] | None:
 
         port_score = 0 if re.search(r"portable|port", name) else 1
 
-        return (win_score, arch_score, type_score, port_score, name)
+        return (win_score, arch_score, type_score, port_score, setup_score, name)
 
     ranked = sorted(assets, key=asset_rank_key)
     return ranked[0]

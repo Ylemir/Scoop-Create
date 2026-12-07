@@ -59,6 +59,36 @@ class TestCreateManifest:
 
     @patch("scoop_create.service.fetch_repo_info")
     @patch("scoop_create.service.fetch_release")
+    def test_strips_sha256_prefix_from_release_digest(
+        self,
+        mock_release: MagicMock,
+        mock_repo: MagicMock,
+        tmp_path: Path,
+    ) -> None:
+        mock_repo.return_value = {
+            "name": "Sky",
+            "description": "Test",
+            "license": {},
+            "homepage": "",
+        }
+        mock_release.return_value = {
+            "tag_name": "v0.7.0",
+            "assets": [
+                {
+                    "name": "Sky_0.7.0_x64.exe",
+                    "browser_download_url": "https://example.com/Sky_0.7.0_x64.exe",
+                    "digest": "sha256:abc123",
+                }
+            ],
+        }
+
+        result = create_manifest("Ylem/Sky", AppConfig(output_dir=str(tmp_path)))
+
+        assert result.asset_hash == "abc123"
+        assert result.manifest.architecture["64bit"].hash == "abc123"
+
+    @patch("scoop_create.service.fetch_repo_info")
+    @patch("scoop_create.service.fetch_release")
     @patch("scoop_create.service.download_asset_for_hash")
     def test_basic_manifest_creation(
         self,
