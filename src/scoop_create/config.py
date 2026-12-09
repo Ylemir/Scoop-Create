@@ -61,7 +61,7 @@ def merge_config(
     cli_output: str | None = None,
     cli_interactive: bool = False,
     cli_include_pr: bool = False,
-    cli_verify: bool = True,
+    cli_verify: bool | None = None,
     cli_timeout: float | None = None,
     cli_debug: bool = False,
 ) -> AppConfig:
@@ -89,7 +89,8 @@ def merge_config(
     if cli_include_pr:
         merged.include_pr = True
 
-    merged.verify = cli_verify
+    if cli_verify is not None:
+        merged.verify = cli_verify
 
     if cli_timeout is not None:
         merged.timeout = cli_timeout

@@ -1,6 +1,6 @@
 [project]
 name = "scoop-create"
-version = "0.0.8"
+version = "0.0.9"
 description = "Generate Scoop app manifests from GitHub repository URLs"
 readme = "README.md"
 license = "MIT"

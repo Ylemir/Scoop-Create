@@ -126,6 +126,16 @@ class TestMergeConfig:
         merged = merge_config(config, cli_verify=False)
         assert merged.verify is False
 
+    def test_file_verify_false_preserved_when_no_cli_override(self) -> None:
+        config = AppConfig(verify=False)
+        merged = merge_config(config)
+        assert merged.verify is False
+
+    def test_file_timeout_preserved_when_no_cli_override(self) -> None:
+        config = AppConfig(timeout=30.0)
+        merged = merge_config(config)
+        assert merged.timeout == 30.0
+
     def test_cli_timeout(self) -> None:
         config = AppConfig()
         merged = merge_config(config, cli_timeout=45.0)

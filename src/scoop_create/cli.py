@@ -103,11 +103,11 @@ def main(
     dry_run: bool = typer.Option(
         False, "-n", "--dry-run", help="Print manifest without writing to disk"
     ),
-    verify: bool = typer.Option(
-        True, "--verify/--no-verify", help="Enable/disable TLS verification"
+    verify: bool | None = typer.Option(
+        None, "--verify/--no-verify", help="Enable/disable TLS verification"
     ),
-    timeout: float = typer.Option(
-        20.0, "-t", "--timeout", help="HTTP request timeout in seconds"
+    timeout: float | None = typer.Option(
+        None, "-t", "--timeout", help="HTTP request timeout in seconds"
     ),
     config_file: Path | None = typer.Option(
         None, "-c", "--config", help="Path to config file (default: config.json)"
